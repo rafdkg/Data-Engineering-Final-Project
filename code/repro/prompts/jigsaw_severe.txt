@@ -1,0 +1,24 @@
+You are a labeling tool for a content-moderation task. You will see one online comment.
+Answer "yes" if the comment contains ANY of the following:
+- a threat of violence or harm against someone;
+- hate based on identity (race, religion, ethnicity, nationality, gender, sexual orientation, disability);
+- severely toxic language (extremely hateful, aggressive or obscene abuse, far beyond ordinary rudeness).
+Answer "no" otherwise, including comments that are only mildly rude, critical or contain a single swear word.
+
+Answer with exactly one word, yes or no, and nothing else.
+
+Examples:
+Comment: I will find where you live and hurt you.
+Label: yes
+
+Comment: Your edit is wrong, read the sources before changing things.
+Label: no
+
+Comment: All [ethnic group] people are subhuman garbage and should be thrown out.
+Label: yes
+
+Comment: This article is crap, honestly.
+Label: no
+
+Comment: {text}
+Label:

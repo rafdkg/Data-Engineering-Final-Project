@@ -1,0 +1,20 @@
+{
+ "lts_shark": {
+  "n_rows": 14990,
+  "minilm_cuda_s_full_table": 2.584775024999999,
+  "minilm_cuda_rows_per_s": 5799.344180834464,
+  "gpu": "NVIDIA A100-SXM4-40GB"
+ },
+ "toxic_conv": {
+  "n_rows": 99583,
+  "minilm_cuda_s_full_table": 46.36466337099999,
+  "minilm_cuda_rows_per_s": 2147.821050767875,
+  "gpu": "NVIDIA A100-SXM4-40GB"
+ },
+ "jigsaw_threat": {
+  "n_rows": 159571,
+  "minilm_cuda_s_full_table": 93.144920963,
+  "minilm_cuda_rows_per_s": 1713.1476236196115,
+  "gpu": "NVIDIA A100-SXM4-40GB"
+ }
+}

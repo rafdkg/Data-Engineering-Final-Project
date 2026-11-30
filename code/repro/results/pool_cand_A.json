@@ -1,0 +1,1 @@
+{"chosen_params": {"mode":"greedy","batch_cap":25,"random_frac":0.05,"pu_n":1000,"pu_w":0.2,"switch_tau":0.02,"final":"hybrid"}}

@@ -1,141 +1,67 @@
-# Data-Engineering-Final-Project
+# Finding Rare Positives at Query-Engine Speed: QSB and QSB-Switch
 
-**Proxy models for needle-in-a-haystack semantic filters (Project 6, Direction B: finding positives cheaply).**
+**Project 6, Direction B (finding positives cheaply) · NYU Data Engineering · Fall 2026**
 
-A semantic filter such as `WHERE AI.IF('the ad sells a real shark product', description)` calls an LLM
-on every row. The standard shortcut (Chung et al., SIGMOD 2026) labels a few hundred *random* rows with
-the LLM, trains a logistic-regression **proxy** on embeddings, and runs the proxy on the rest. When only
-0.1–1% of rows match, a random sample contains almost no positives and the proxy fails. LTS
-(Barbosa et al., SIGMOD 2025) finds rare positives with a cluster bandit, but retrains BERT every round
-and runs offline for hours.
+## Read this first
 
-**Question.** With a fixed budget of LLM labels, can a sampler find more, and more diverse, positives
-than random sampling, train a better proxy, and still run at query-engine speed?
+| | |
+| --- | --- |
+| **Short paper (8 pages)** | [paper/Project6_short_paper.pdf](paper/Project6_short_paper.pdf) |
+| Full report (26 pages, all experiments and proofs) | [paper/Project6_report_A100.pdf](paper/Project6_report_A100.pdf) |
+| Slides (21) | [PDF](paper/Project6_slides_A100.pdf) · [PowerPoint](paper/Project6_slides_A100.pptx) |
+| Code | [code/](code/) (how to run: [code/README.md](code/README.md)) |
+| Raw results | [results/](results/) (one CSV row per run) |
 
-**Hypotheses.** For tables with ≤1% positives, at equal budget, QSB
-- **H1** finds more positives per LLM call than Random and Top-K,
-- **H2** covers more kinds of positives and yields a proxy with higher F1 on human gold labels,
-- **H3** needs only milliseconds per round (select + retrain).
+## Question
 
-## Method: QSB (Query-Seeded Bandit)
+A semantic filter such as `WHERE AI.IF('the ad sells a real shark product', title)` costs one LLM call
+per row. Chung et al. (SIGMOD 2026) label a random sample and train a cheap proxy, which fails when
+positives are rare. LTS (SIGMOD 2025) finds rare positives with a cluster bandit, but retrains BERT
+every round and runs for hours. **With a fixed budget of LLM labels, can a sampler find more, and more
+varied, positives per call than both papers, train a better proxy, and still run at query-engine speed?**
 
-1. **Index** (no labels): embed every row (MiniLM, 384-d) and the query text; k-means into 50 clusters.
-2. **Query prior**: each cluster starts with Beta(α, β) where α grows with the cosine similarity of the
-   cluster centroid to the query (strength 5). Solves the cold start of LTS.
-3. **Seeds** (10% of the budget): rows most similar to the query, at most 3 per cluster.
-4. **Bandit rounds** (batches of 25): 15% of each batch is uniform random; every other slot draws a
-   Thompson sample per cluster, takes the best cluster, and inside it the unlabeled row with the highest
-   proxy probability plus a bonus for being a k-NN of a found positive (SEALS idea).
-   Reward = the row is positive. The logistic regression is retrained after each batch (milliseconds).
-5. **Proxy**: logistic regression with balanced class weights on all bought labels (as in Chung et al.).
+## Answer
 
-## Baselines (same embeddings, budget and final proxy)
+- We re-implemented **Chung et al., LTS, AnchorAL and SEALS** and compared them with our
+  **Query-Seeded Bandit (QSB)** on the same data: 4 datasets (Toxic Conversations, Jigsaw threat,
+  Jigsaw severe, LTS Shark), 9 positive rates (0.3–7.9%), budgets of 500–5,000 labels, 5 seeds.
+  Every run was done twice, with gold labels and with **Qwen2.5-14B** labelling every row,
+  on NYU Burst A100s.
+- **With gold labels QSB beats both papers on positives per call, kinds of positives and gold F1 in
+  14 of 18 settings**, and in every setting with at most 1% positives. It finds 9.2× more true
+  positives per call than Chung and 3.8× more than LTS, and runs 3.3× faster than LTS.
+  With Qwen labels it still wins in 12 of 18.
+- **No method tops all three values at once.** We give a bound for each pair and a fit on 885 runs:
+  finding more positives per call by narrowing the sample costs kinds and F1.
+- The final method, **QSB-Switch**, therefore has three modes and puts F1 first. It has the
+  **best gold-label F1 of all 13 methods at every budget** (0.464 at the headline budgets, 0.528 at
+  5,000 labels). It was chosen on seed 0 and tested on seeds 1–4.
+- **Limitation:** with Qwen labels its labeler check failed, because it judged Qwen on a positive-rich
+  set. A prevalence-corrected check fixes this in an offline analysis, which still needs a real run.
 
-| name | what it is |
-|---|---|
-| `random` | uniform sample, the default in Chung et al. |
-| `topk` | rows most similar to the query embedding (Top-K in Chung et al., Table 10) |
-| `keyword` | rows containing a keyword (KBS in LTS); hand-written lists in `configs/keywords/` |
-| `seals_mlp` | SEALS (Coleman et al., AAAI 2022): candidates = 100-NN of labeled rows, pick most-likely positive |
-| `lts_lr` | LTS with BERT replaced by logistic regression: LDA (10 topics), Thompson sampling with decay 0.99, reward = validation-F1 improvement, up to half predicted positives per batch |
+| Method (gold labels, mean of 90 runs, budgets 500 + 2,000) | Positives per call | Kinds covered | Gold F1 |
+| --- | --- | --- | --- |
+| Chung (random + LR) | 0.021 | 0.45 | 0.31 |
+| LTS (bandit + BERT) | 0.051 | 0.49 | 0.25 |
+| AnchorAL, oracle start | 0.104 | 0.73 | 0.44 |
+| SEALS (LR) | **0.237** | 0.74 | 0.38 |
+| QSB (LR) | 0.192 | 0.75 | 0.42 |
+| **QSB-Switch (F1 mode)** | 0.212 | **0.78** | **0.46** |
 
-`configs/ablation.yaml` walks from `lts_lr` to `qsb` one change at a time and also removes each QSB
-component separately.
+## Repository layout
 
-## Datasets (all with human gold labels; no manual annotation)
-
-| task | role | rows | positives | how to get it |
-|---|---|---|---|---|
-| `20ng_comp` | development / control | 18,161 | comp.* posts, 26.0% (5 subtypes); rate lowered to 5 / 1 / 0.5% | automatic (scikit-learn) |
-| `toxic_conv` | Chung et al. benchmark | 99,583 | toxic, 7.9%; lowered to 1 / 0.5 / 0.1% | automatic (HuggingFace `mteb/toxic_conversations_50k`) |
-| `jigsaw_threat`, `jigsaw_severe` | naturally rare | 159,571 | threat 0.30% (478); threat / identity hate / severe toxic 1.87% (3 subtypes), also lowered to 0.5% | Kaggle *Jigsaw Toxic Comment Classification Challenge*: put `train.csv` (or the competition zip) in `data/raw/jigsaw/` |
-| `lts_shark` | nuanced predicate | 14,491 ads + 499 expert-labeled ads | real shark / ray / chimaera products; 5.5% of ads by the shipped labels, 20% of the expert set | `shark_trophy.csv`, `validation_sharks.csv` from github.com/VIDA-NYU/LTS `data_use_cases/` into `data/raw/lts/` |
-
-Lowering the rate keeps every negative and a subtype-stratified random subset of positives
-(a different subset per seed). On `lts_shark` only the 499 expert-labeled ads have human labels. Samplers
-buy the `label` column shipped with `shark_trophy.csv` (what the LTS code reads with `-labeling file`;
-it behaves like a noisy LLM labeling pass) and proxy F1 is computed on the expert ads, which are never
-sampled. `nhs.llm_label` can relabel the ads with your own LLM to compare labelers.
-
-## Setup
-
-Python 3.11. Install PyTorch for your machine first (CPU build is fine), then:
-
-```bash
-pip install -r requirements.txt
+```text
+paper/          short paper, full report, slides (PDF + PPTX); paper/source/ has the Markdown and build scripts
+code/           everything that produced the numbers (see code/README.md)
+  repro/          all methods, the experiment runner, summaries, rule selection, design-value sweep
+  hpc/            NYU Burst Slurm jobs (A100 for embeddings, BERT and Qwen; CPU for LR-only methods)
+  tri/            shared metrics (kinds coverage)
+  Data-Engineering-Final-Project-core/   the QSB library (nhs) at commit 21eaf82, data preparation
+results/        per-run CSVs of every experiment (all_hpc.csv = all runs), summaries, sweep curves
+earlier_work/   this repository before the final study: the first QSB benchmark (20 Newsgroups,
+                Toxic, Jigsaw, Shark; random, Top-K, keyword, SEALS and LTS-LR baselines,
+                ablations), kept with its history
 ```
 
-## Reproduce
-
-```bash
-python -m nhs.data.prepare --task 20ng_comp toxic_conv jigsaw lts_shark   # jigsaw, lts_shark need raw files
-python -m nhs.embed --task 20ng_comp toxic_conv jigsaw_threat jigsaw_severe lts_shark
-python -m pytest tests
-python -m nhs.run --config configs/main_20ng.yaml
-python -m nhs.run --config configs/main_toxic.yaml
-python -m nhs.run --config configs/ablation.yaml
-python -m nhs.plot --exp main_20ng main_toxic ablation
-python -m nhs.upper_bound --config configs/main_toxic.yaml   # proxy trained on all pool labels (reference)
-```
-
-LTS shark (after placing the two CSVs in `data/raw/lts/`):
-
-```bash
-python -m nhs.data.prepare --task lts_shark
-python -m nhs.embed --task lts_shark
-python -m nhs.run --config configs/main_shark.yaml
-```
-
-Optional: relabel the shark ads with your own LLM (needs `OPENAI_API_KEY` or `DEEPSEEK_API_KEY`; a few dollars):
-
-```bash
-python -m nhs.llm_label --task lts_shark --provider deepseek --model deepseek-flash --limit 50   # or --provider openai --model gpt-4o-mini
-python -m nhs.llm_label --task lts_shark --provider deepseek --model deepseek-flash
-python -m nhs.llm_label --task lts_shark --model deepseek-flash --compile
-```
-
-Runs are resumable: `nhs.run` skips runs already in `results/<exp>/runs.csv`.
-
-## Outputs
-
-`results/<exp>/runs.csv` (one row per run), `traces.csv` (one row per round), `summary.md`
-(mean ± std tables and paired comparisons), `figures/*.png`.
-
-Metrics per run: positives found (and per LLM call), subtypes covered, proxy precision / recall / F1
-on a fixed held-out test set, end-to-end F1 over the whole table (bought labels + proxy), time per round.
-
-## Layout
-
-```
-nhs/data/prepare.py   raw data -> data/<task>/{texts.jsonl, y.npy, subtype.npy, meta.json}
-nhs/embed.py          sentence embeddings (cached)
-nhs/tasks.py          positive-rate control, run context, clusters, k-NN
-nhs/samplers.py       all sampling strategies
-nhs/labelers.py       label oracle (gold or cached LLM labels, optional label noise)
-nhs/proxy.py          logistic-regression proxy
-nhs/run.py            experiment grid runner
-nhs/plot.py           figures and summary tables
-nhs/llm_label.py      one-off LLM labeling with a cache (OpenAI-compatible API)
-configs/              experiment grids, keyword lists, prompts
-docs/SPEC.md          original build specification
-```
-
-## Design decisions and deviations
-
-- **Fixed held-out test set.** Each (sub)table keeps a stratified random 30% that no sampler may label;
-  proxy F1 is measured there, so every method is scored on the same rows. Scoring on "rows the sampler
-  did not label" is biased: a sampler that harvests the easy positives is then scored only on the hard
-  leftovers (we saw proxy F1 = 0 for SEALS on 20NG this way). On `lts_shark` the test set is the expert rows.
-- **Gold labels as a perfect LLM** on datasets with complete human labels; `flip_rate` in a config
-  simulates a weaker labeler. Real LLM labels are used where gold labels are incomplete (`lts_shark`).
-- **Clusters are fitted on each (sub)table**, never on the full table with all positives, so the index
-  carries no information about removed positives. LDA reuses one vocabulary per dataset.
-- **SEALS** starts from labeled positives in the paper; a query has none, so it gets the same seed
-  budget as QSB (query Top-K).
-- **LTS-LR** follows LTS Algorithm 1 (reward = F1 gain on a validation set, baseline 0.5, old model kept
-  when F1 does not improve) with two changes: logistic regression instead of BERT, and the validation set
-  is 10% of the budget labeled by the same labeler (LTS used a separate expert set).
-- **Keyword lists** are hand-written placeholders; the `lts_shark` prompt follows the labeling rules of
-  the LTS code (`labeling.py`) with our own examples.
-- Embeddings: `sentence-transformers/all-MiniLM-L6-v2` (Chung et al. use Gecko), so absolute numbers
-  differ from theirs; trends are comparable.
+Datasets are not redistributed (Jigsaw's Kaggle licence); [code/README.md](code/README.md) explains how
+to download them. No API keys or personal paths are stored in this repository.

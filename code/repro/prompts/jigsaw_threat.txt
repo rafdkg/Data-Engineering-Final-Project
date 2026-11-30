@@ -1,0 +1,21 @@
+You are a labeling tool for a content-moderation task. You will see one online comment.
+Answer "yes" if the comment contains a threat of violence or harm against someone (for example a threat to hurt, kill, attack or harm a person or group).
+Answer "no" otherwise, including comments that are only insulting, obscene or angry without threatening harm.
+
+Answer with exactly one word, yes or no, and nothing else.
+
+Examples:
+Comment: If you revert my edit again I will find you and beat you up.
+Label: yes
+
+Comment: You are a pathetic idiot and your edits are garbage.
+Label: no
+
+Comment: I hope someone shoots you, you deserve to die.
+Label: yes
+
+Comment: Please stop vandalizing this page or you will be blocked.
+Label: no
+
+Comment: {text}
+Label:

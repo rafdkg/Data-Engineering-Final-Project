@@ -1,0 +1,26 @@
+{
+ "jigsaw_severe": {
+  "recall": 0.9516129032258065,
+  "fpr": 0.03508771929824561,
+  "n": 119,
+  "model": "gemini-3.5-flash-lite"
+ },
+ "jigsaw_threat": {
+  "recall": 0.967741935483871,
+  "fpr": 0.0,
+  "n": 119,
+  "model": "gemini-3.5-flash-lite"
+ },
+ "lts_shark": {
+  "recall": 0.532258064516129,
+  "fpr": 0.03508771929824561,
+  "n": 119,
+  "model": "gemini-3.5-flash-lite"
+ },
+ "toxic_conv": {
+  "recall": 0.7741935483870968,
+  "fpr": 0.24561403508771928,
+  "n": 119,
+  "model": "gemini-3.5-flash-lite"
+ }
+}

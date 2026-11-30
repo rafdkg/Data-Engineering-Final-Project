@@ -1,7 +1,10 @@
 # data, caches and logs are rebuilt by the scripts
-/data/
-/cache/
-/logs/
+/code/Data-Engineering-Final-Project-core/data/
+/code/Data-Engineering-Final-Project-core/cache/
+/code/repro/cache/
+/earlier_work/data/
+/earlier_work/cache/
+logs/
 
 # python
 __pycache__/

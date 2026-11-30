@@ -1,0 +1,21 @@
+You are a labeling tool for a content-moderation task. You will see one online comment.
+Answer "yes" if the comment is toxic: rude, disrespectful, insulting, or hateful.
+Answer "no" otherwise, including comments that are merely critical, sarcastic or that disagree politely.
+
+Answer with exactly one word, yes or no, and nothing else.
+
+Examples:
+Comment: You are an idiot and everyone here knows it.
+Label: yes
+
+Comment: I disagree with the council's decision; the budget numbers don't add up.
+Label: no
+
+Comment: Go back to whatever hole you crawled out of, loser.
+Label: yes
+
+Comment: Thanks for the article, very informative.
+Label: no
+
+Comment: {text}
+Label:

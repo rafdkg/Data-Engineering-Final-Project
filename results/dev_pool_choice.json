@@ -1,0 +1,5 @@
+{
+ "chosen_params": {"mode": "greedy", "batch_cap": 25, "random_frac": 0.05, "pu_n": 1000, "pu_w": 0.2, "switch_tau": 0.02, "final": "lr"},
+ "frozen": "2026-11-29, before any test-setting run of qsb_pool",
+ "basis": "20NG dev only (seeds 100-102, budgets 500/2000, nat/5%/1%/0.5%): dev_pool_r1-r3, dev_proxy_r1-r2. Greedy exploitation (all rows ranked by LR prob + kNN bonus, cap 25 per cluster per batch), 5% random rows (kept for the prevalence estimate the hybrid switch needs), 1,000 pseudo-negatives at weight 0.2 in the loop and the final proxy, threshold 0.5. Dev means: ppc 0.377, kinds 0.937, F1 0.499 (QSB 0.338/0.914/0.515, SEALS 0.381/0.937/0.463, AnchorAL query 0.237/0.943/0.555). final=lr here; the hybrid (BERT final proxy when the switch fires) is a separate later run with the same sampler."
+}

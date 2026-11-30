@@ -1,0 +1,74 @@
+# results/main: 2 seeds, 18 settings x budgets, methods ['chung', 'lts_bert', 'qsb', 'qsb_bert']
+
+## Gemini calibration (real calls)
+         task                 model   n  ref_pos  recall_on_ref_pos  fpr_on_ref_neg  unparsed
+jigsaw_severe gemini-3.5-flash-lite 119       62              0.952           0.035         0
+jigsaw_threat gemini-3.5-flash-lite 119       62              0.968           0.000         0
+    lts_shark gemini-3.5-flash-lite 119       62              0.532           0.035         0
+   toxic_conv gemini-3.5-flash-lite 119       62              0.774           0.246         0
+              n_calls           a         b       out   lat_med   lat_p90
+jigsaw_severe     119  204.328116   0.28035       1.0   0.51922  0.611634
+jigsaw_threat     119  168.296296  0.299508       1.0  0.503822  0.614139
+lts_shark         119  225.294464  0.350512  3.411765  0.533883  0.647799
+toxic_conv        119  163.723031  0.220663       1.0  0.501881  0.607816
+
+## Per setting (mean over seeds)
+                               ppc                           kinds                              f1                         
+method                       chung lts_bert    qsb qsb_bert  chung lts_bert    qsb qsb_bert  chung lts_bert    qsb qsb_bert
+setting                                                                                                                    
+jigsaw_severe|0.005|b2000    0.003    0.026  0.100    0.100  0.300    0.750  0.950    0.950  0.210    0.152  0.363    0.300
+jigsaw_severe|0.005|b500     0.002    0.006  0.030    0.030  0.050    0.100  0.450    0.450  0.000    0.000  0.112    0.205
+jigsaw_severe|natural|b2000  0.026    0.068  0.418    0.418  0.850    0.850  1.000    1.000  0.355    0.380  0.476    0.494
+jigsaw_severe|natural|b500   0.014    0.106  0.486    0.486  0.350    0.850  0.800    0.800  0.406    0.301  0.404    0.382
+jigsaw_threat|natural|b2000  0.003    0.004  0.074    0.074  0.275    0.300  0.925    0.925  0.194    0.176  0.435    0.477
+jigsaw_threat|natural|b500   0.005    0.010  0.090    0.090  0.125    0.225  0.525    0.525  0.046    0.087  0.339    0.246
+lts_shark|0.005|b2000        0.004    0.006  0.022    0.022  0.500    0.800  0.900    0.900  0.671    0.472  0.733    0.753
+lts_shark|0.005|b500         0.004    0.004  0.066    0.066  0.200    0.200  0.600    0.600  0.093    0.254  0.720    0.708
+lts_shark|0.01|b2000         0.008    0.030  0.040    0.040  0.550    0.550  0.800    0.800  0.763    0.786  0.804    0.759
+lts_shark|0.01|b500          0.004    0.026  0.106    0.106  0.100    0.350  0.400    0.400  0.419    0.637  0.679    0.738
+lts_shark|natural|b2000      0.046    0.178  0.294    0.294  0.950    0.950  0.900    0.900  0.737    0.807  0.796    0.821
+lts_shark|natural|b500       0.048    0.218  0.684    0.684  0.700    0.800  0.650    0.650  0.733    0.764  0.658    0.733
+toxic_conv|0.005|b2000       0.004    0.003  0.013    0.013  0.425    0.250  0.575    0.575  0.016    0.000  0.069    0.075
+toxic_conv|0.005|b500        0.006    0.003  0.007    0.007  0.150    0.075  0.100    0.100  0.000    0.000  0.000    0.000
+toxic_conv|0.01|b2000        0.009    0.011  0.036    0.036  0.500    0.650  0.825    0.825  0.056    0.003  0.116    0.260
+toxic_conv|0.01|b500         0.014    0.010  0.039    0.039  0.300    0.225  0.475    0.475  0.020    0.000  0.063    0.019
+toxic_conv|natural|b2000     0.080    0.181  0.450    0.450  1.000    1.000  1.000    1.000  0.340    0.521  0.307    0.573
+toxic_conv|natural|b500      0.086    0.159  0.537    0.537  0.825    0.925  0.875    0.875  0.288    0.263  0.230    0.445
+
+## Overall means
+            ppc  kinds     f1  proxy_ap  t_embed_s  t_prep_s  t_loop_s  t_final_train_s  t_infer_table_s  t_total_compute_s  llm_wall_s      tok_in   tok_out    usd
+method                                                                                                                                                              
+chung     0.022  0.452  0.242     0.292        0.0     0.000     0.029            0.008            0.007              0.044       0.619  316621.128  1945.701  0.032
+lts_bert  0.055  0.519  0.256     0.282        0.0    29.775   329.213            0.000           74.014            433.002       6.186  310292.751  1945.701  0.032
+qsb       0.182  0.694  0.341     0.373        0.0     3.178     1.577            0.008            0.007              4.771      30.930  299003.750  1945.701  0.031
+qsb_bert  0.182  0.694  0.388     0.397        0.0     3.178     1.577           65.151          112.110            182.017      30.930  299003.750  1945.701  0.031
+
+## Budget 500
+            ppc  kinds     f1  t_total_compute_s      tok_in
+method                                                      
+chung     0.023  0.323  0.181              0.038  126955.521
+lts_bert  0.056  0.400  0.204            367.845  120108.949
+qsb       0.209  0.527  0.295              3.771  119088.584
+qsb_bert  0.209  0.527  0.322            134.088  119088.584
+
+## Budget 2000
+            ppc  kinds     f1  t_total_compute_s      tok_in
+method                                                      
+chung     0.022  0.581  0.304              0.049  506286.735
+lts_bert  0.054  0.638  0.308            498.159  500476.553
+qsb       0.155  0.862  0.387              5.770  478918.915
+qsb_bert  0.155  0.862  0.454            229.945  478918.915
+
+## Wins vs both papers (setting means): ppc, kinds, F1 strictly above Chung AND LTS
+QSB (LR): ppc 18/18, kinds 12/18, F1 12/18, all three 12/18
+   settings not won on all three: jigsaw_severe|natural|b500, lts_shark|natural|b2000, lts_shark|natural|b500, toxic_conv|0.005|b500, toxic_conv|natural|b2000, toxic_conv|natural|b500
+   counting ties as not-worse: all three >= both papers in 12/18; worse on some value in: jigsaw_severe|natural|b500, lts_shark|natural|b2000, lts_shark|natural|b500, toxic_conv|0.005|b500, toxic_conv|natural|b2000, toxic_conv|natural|b500
+QSB+BERT: ppc 18/18, kinds 12/18, F1 13/18, all three 10/18
+   settings not won on all three: jigsaw_severe|natural|b500, lts_shark|0.01|b2000, lts_shark|natural|b2000, lts_shark|natural|b500, toxic_conv|0.005|b500, toxic_conv|0.01|b500, toxic_conv|natural|b2000, toxic_conv|natural|b500
+   counting ties as not-worse: all three >= both papers in 11/18; worse on some value in: jigsaw_severe|natural|b500, lts_shark|0.01|b2000, lts_shark|natural|b2000, lts_shark|natural|b500, toxic_conv|0.005|b500, toxic_conv|0.01|b500, toxic_conv|natural|b500
+
+## Paired sign tests over (setting, seed) runs
+QSB (LR) vs Chung (random+LR): ppc 25-0 p=6.0e-08 mean diff +0.160; kinds 18-5 p=1.1e-02 mean diff +0.242; f1 16-8 p=1.5e-01 mean diff +0.098
+QSB (LR) vs LTS (BERT): ppc 24-1 p=1.5e-06 mean diff +0.127; kinds 18-6 p=2.3e-02 mean diff +0.175; f1 18-6 p=2.3e-02 mean diff +0.085
+QSB+BERT vs Chung (random+LR): ppc 25-0 p=6.0e-08 mean diff +0.160; kinds 18-5 p=1.1e-02 mean diff +0.242; f1 20-4 p=1.5e-03 mean diff +0.145
+QSB+BERT vs LTS (BERT): ppc 24-1 p=1.5e-06 mean diff +0.127; kinds 18-6 p=2.3e-02 mean diff +0.175; f1 21-2 p=6.6e-05 mean diff +0.132

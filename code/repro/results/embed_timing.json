@@ -1,0 +1,23 @@
+{
+ "lts_shark": {
+  "n_rows": 14990,
+  "minilm_cuda_s_full_table": 2.1943513000005623,
+  "minilm_cuda_rows_per_s": 6831.176029105348,
+  "minilm_cpu_s_full_table": 41.64454315019726,
+  "minilm_cpu_rows_per_s": 359.9511212294088
+ },
+ "toxic_conv": {
+  "n_rows": 99583,
+  "minilm_cuda_s_full_table": 46.67314970000007,
+  "minilm_cuda_rows_per_s": 2133.6250208114807,
+  "minilm_cpu_s_full_table": 951.1581377130799,
+  "minilm_cpu_rows_per_s": 104.69657573390762
+ },
+ "jigsaw_threat": {
+  "n_rows": 159571,
+  "minilm_cuda_s_full_table": 87.92601020000075,
+  "minilm_cuda_rows_per_s": 1814.8327171565286,
+  "minilm_cpu_s_full_table": 1122.0539837094555,
+  "minilm_cpu_rows_per_s": 142.21330017693631
+ }
+}

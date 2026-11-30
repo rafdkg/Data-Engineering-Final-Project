@@ -1,0 +1,4 @@
+{
+ "chosen_rule": "needle=qsb_synth|common=qsb_bert|bert_at_2000",
+ "selected_on": "seed 0, 18 settings x budgets 500/2000, gold+Qwen, mean F1"
+}
