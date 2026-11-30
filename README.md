@@ -67,10 +67,8 @@ labels. Bold: best in the column.
 
 - With gold labels each mode wins the value it is for, and no mode wins all three: the trade-off
   that the paper bounds (§6 of the short paper, §10 of the report).
-- With Qwen labels the F1 mode is not the best on F1 (0.374). Its labeler check judged Qwen on a
-  set with about 20% positives, where Qwen looks precise, and then trusted it on tables with
-  0.3–2% positives, where most of its "yes" answers are false. A prevalence-corrected check (0.402
-  offline) is the proposed fix; it still needs a real run.
+- With Qwen labels the F1 mode is not the best on F1 (0.374); the kinds mode beats it 58–32 paired
+  runs (p = 0.008). See [Why the F1 mode loses with Qwen labels](#why-the-f1-mode-loses-with-qwen-labels).
 - The kinds mode's numbers come from the design-value sweep (8,460 runs), which re-ran the same
   settings and seeds. Its 15% default point reproduced the earlier runs exactly.
 
@@ -101,6 +99,116 @@ same table.
 - Labelling every row with Qwen instead would take 0.0127 s per row on one A100, about 34 minutes for
   Jigsaw's 159,571 rows. The positives and kinds modes ran on CPU nodes, the others on A100 nodes, so
   their sampling-loop times (1–3 s against 10–11 s) are not directly comparable.
+
+### Why the F1 mode loses with Qwen labels
+
+At query time every label comes from the LLM; the gold-label runs simulate a perfect LLM. BERT is
+worth using only when the LLM is accurate, and the F1 mode leaves that decision to a labeler check.
+
+| Qwen labels, mean of 90 runs | F1 | Change |
+| --- | --- | --- |
+| F1 mode: 15% random rows, BERT or LR by the rule | 0.374 | |
+| Same labelled rows, always LR | 0.396 | +0.022: choosing BERT hurt |
+| 5% random rows, LR (the kinds mode) | 0.409 | +0.013: fewer random rows helped |
+
+- **BERT copied Qwen's false alarms (most of the gap).** BERT was chosen in 51 of 90 runs; there
+  F1 was 0.407 against 0.445 for LR on the same rows. It helped only where Qwen is accurate (Shark,
+  precision 0.93: 0.753 against 0.734) and hurt where Qwen over-calls (Jigsaw severe: 0.210 against
+  0.294; Qwen's precision on the toxicity tasks is 0.16–0.25). Both parts of the rule were fooled.
+  The labeler check measured Qwen on a set with about 20% positives, where it looks precise (0.94 on
+  Jigsaw threat), and the prevalence test counted Qwen's answers, which say "yes" to 11–21% of
+  toxicity rows.
+- **Random rows import false positive labels.** In a needle table a random row is almost never
+  positive, yet Qwen says "yes" to many. Fewer random rows means fewer false positives in training
+  and more true positives found (0.204 against 0.185 per call). On its own this effect is not
+  significant on the held-out seeds (41–28, p = 0.15), and with gold labels it disappears (0.415
+  against 0.417).
+- **Proposed fix, not yet run for real.** Judge the labeler at the table's own prevalence $\pi$,
+  estimated from the random rows, using its recall $r$ and false-alarm rate $f$ on the check rows:
+
+```math
+\text{precision}(\pi) = \frac{r\,\pi}{r\,\pi + f\,(1-\pi)}
+```
+
+  Offline this trusts Qwen on Shark only and lifts the F1 mode to 0.402. That removes the BERT damage
+  but would still trail the kinds mode's 0.409, so with a noisy labeler the F1 mode should probably
+  also use 5% random rows. That is a hypothesis for a held-out test.
+
+## Why no method tops all three values
+
+The three values want the labels spent in different places. Model the table as positives grouped
+into kinds, where kind $j$ yields a positive with probability $q_j$ per label spent where it lives
+($q_1$ is the easiest kind), and $B$ is the budget:
+
+| Value | Best way to spend the labels |
+| --- | --- |
+| Positives per call | everything in the easiest kind |
+| Kinds | at least about $\ln(1/\delta)/q_j$ labels in every kind, most of them in the rarest |
+| F1 | a sample that looks like the table, while still holding enough positives |
+
+These coincide only when there is one kind or positives are spread evenly, which is exactly when
+they are not needles.
+
+**1. Positives per call against kinds.** Finding kind $j$ with probability $1-\delta$ costs about
+$\ln(1/\delta)/q_j$ labels, each yielding $q_j$ positives instead of $q_1$:
+
+```math
+\mathrm{ppc} \;\le\; q_1 \;-\; \frac{\ln(1/\delta)}{B}\sum_{j \in \text{covered},\, j \ne 1}\Big(\frac{q_1}{q_j} - 1\Big)
+```
+
+Example: $q_1 = 0.5$, a rare kind with $q_j = 0.05$, $\delta = 0.1$. Covering it costs up to 0.041
+positives per call at $B = 500$, and 0.004 at $B = 5{,}000$. That is why every method's kinds converge
+at large budgets.
+
+**2. Positives per call against F1.** Let the positives sit in a region holding a share $\rho$ of the
+table, with positive rates $q_1$ inside and $q_0$ outside. Reaching $\mathrm{ppc}$ puts a share
+$a = (\mathrm{ppc} - q_0)/(q_1 - q_0)$ of the labels in that region. By Cauchy–Schwarz, the divergence
+that governs learning under distribution shift (Cortes, Mansour and Mohri, NeurIPS 2010) satisfies
+
+```math
+d_2(P_{\text{table}} \,\|\, P_{\text{sample}}) \;\ge\; \frac{(1-\rho)^2}{1-a} + \frac{\rho^2}{a},
+\qquad \text{error bound} \;\propto\; \sqrt{d_2 / B}
+```
+
+Random sampling ($a = \rho$) gives the minimum, 1. With $\rho = 0.05$: $a = 0.9$ gives $d_2 \ge 9$ (an
+error bound about 3× that of random sampling), and $a = 0.99$ gives about 90 (about 9.5×). At
+$\mathrm{ppc} = 1$ every labelled row is positive and the best proxy says "yes" to everything:
+$F_1 = 2\pi/(1+\pi)$, about 0.01 at 0.5% prevalence.
+
+**3. Measured relation** (885 gold-label runs, setting means removed). $n_{\text{eff}}/B$ is how
+representative the labelled rows are of the table (Kish effective sample size, importance-weighted
+over 50 k-means clusters, divided by the budget; 1 = as good as a random sample):
+
+```math
+F_1 \approx \alpha_{\text{setting}} + 0.081\,\ln(\text{positives found}) + 0.111\,\frac{n_{\text{eff}}}{B}
+\quad (R^2 = 0.45),
+\qquad \frac{n_{\text{eff}}}{B} \approx \beta_{\text{setting}} - 0.73\,\mathrm{ppc} \quad (r = -0.31)
+```
+
+| Gold labels, budgets 500 + 2,000 | Positives per call | $n_{\text{eff}}/B$ | Test share never sampled | Kinds | F1 |
+| --- | --- | --- | --- | --- | --- |
+| SEALS (positives mode) | 0.237 | 0.20 | 23% | 0.74 | 0.381 |
+| QSB-Switch, F1 mode | 0.212 | 0.60 | 1% | 0.78 | 0.464 |
+| QSB | 0.192 | 0.62 | 1% | 0.75 | 0.417 |
+| Chung (random) | 0.021 | 0.80 | 0% | 0.45 | 0.308 |
+
+F1 needs both positives and representativeness. Greedy exploitation buys a few positives at a large
+loss of representativeness: SEALS has 0.045 more positives per call than QSB, but $n_{\text{eff}}/B$
+falls from 0.62 to 0.20. The fit predicts QSB's F1 lead over SEALS at +0.030; the observed lead is
++0.036.
+
+**4. One knob, three different optima.** In the design-value sweep (gold labels), changing only the
+share of random rows puts the best positives per call at 0% random (0.235), the best kinds at 5%
+(0.81) and the best F1 at 30% (0.432).
+
+**What this proves and what it does not.** Under the model, 1 and 2 are upper bounds on what can be
+*guaranteed*: covering more kinds caps positives per call, and narrowing the sample weakens the F1
+guarantee. They do not prove that every algorithm must lose F1, because a narrow sample can be lucky.
+The case that no method tops all three rests on these bounds together with the data (3, 4, and no
+method winning all three values in any setting). Kinds and F1 mostly move together, since a proxy
+cannot recognise kinds it never saw; the main conflict is positives per call against the other two.
+Full derivations: §10 of the [report](paper/Project6_report_A100.pdf), §6 of the
+[short paper](paper/Project6_short_paper.pdf).
 
 ## Repository layout
 
