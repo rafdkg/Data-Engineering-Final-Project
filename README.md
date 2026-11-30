@@ -100,6 +100,54 @@ same table.
   Jigsaw's 159,571 rows. The positives and kinds modes ran on CPU nodes, the others on A100 nodes, so
   their sampling-loop times (1–3 s against 10–11 s) are not directly comparable.
 
+### F1 mode: with BERT or with LR only
+
+The F1 mode samples with a fast LR model in the loop. Only its final proxy can be BERT: one fine-tune
+after sampling, then BERT scores the whole table. The table compares the mode as it is (BERT when the
+rule allows) with the same mode using LR only. Both use the same sampler and seeds, so they buy almost
+the same rows. Times are from the same A100 runs: the LR-only time removes BERT's training and
+scoring from each run and adds LR's (0.3 s).
+
+| Budgets 500 + 2,000, mean of 90 runs | F1 mode with BERT (as is) | F1 mode, LR only |
+| --- | --- | --- |
+| Positives per call (gold labels / Qwen labels) | 0.212 / 0.185 | 0.212 / 0.185 |
+| Kinds (gold labels / Qwen labels) | 0.78 / 0.75 | 0.78 / 0.75 |
+| **F1, gold labels** | **0.464** (BERT in 62% of runs) | 0.417 |
+| **F1, Qwen labels** | 0.374 (BERT in 57% of runs) | **0.396** |
+| Total time per query, incl. embedding the table (s) | 99 | 60 |
+| Per query, embeddings reused (s) | 52.5 | 13.3 |
+| LLM tokens per true positive (gold labels / Qwen labels) | 1,420 / 1,681 | 1,420 / 1,681 |
+| Extra LLM calls per query | 100 (labeler check) | none (the check only gates BERT) |
+
+F1 by budget (mean of 45 runs per cell; W–L = paired runs where the BERT rule beats LR only, or loses):
+
+| Budget | Gold: with BERT / LR only (W–L) | Qwen: with BERT / LR only (W–L) | Extra seconds per query for BERT, gold labels |
+| --- | --- | --- | --- |
+| 500 | 0.419 / 0.380 (10–1) | 0.361 / 0.369 (5–13) | 11 |
+| 1,000 | 0.466 / 0.428 (10–0) | 0.397 / 0.408 (4–14) | 10 |
+| 2,000 | 0.509 / 0.453 (29–15) | 0.388 / 0.422 (10–25) | 68 |
+| 5,000 | 0.528 / 0.466 (37–8) | 0.413 / 0.418 (19–23) | 110 |
+
+**Analysis.**
+
+- **Same rows, same cost of labels.** BERT changes only the final model, so positives per call,
+  kinds and tokens per positive are unchanged. The BERT version also spends 100 LLM calls once per
+  query on the labeler check; the LR-only version does not need it.
+- **With correct labels BERT is worth it, and more so with more labels.** It wins 39–16 paired runs
+  (p = 0.003) and gains +0.039 F1 at 500 labels, rising to +0.062 at 5,000. In the 56 runs where it
+  was chosen, F1 is 0.527 against 0.451. It helps most where positives are common (Toxic at its
+  natural 7.9%: 0.246 against 0.140), which is what the rule is built to detect.
+- **With Qwen's labels BERT costs F1 at every budget** (15–38 paired runs, p = 0.002), because it
+  learns Qwen's false alarms; see the next section.
+- **The price is time.** Per query with embeddings reused, BERT makes the mode about 4× slower: 52.5 s
+  against 13.3 s, growing with the budget and the table (about 3 minutes extra on Jigsaw at 5,000
+  labels). The LR-only version keeps the whole query at the speed the project asks for: LR inside
+  the loop, milliseconds per retrain, no BERT anywhere. Both versions are still faster than LTS (196 s).
+  On the CPU nodes, where loops of this kind run faster, the LR-only sampler took 3.4 s per query.
+- **When to use which.** BERT pays off only when the labels are accurate and the user can wait about
+  a minute. With a real LLM labeler and no reliable check of its precision, the LR-only version is
+  both faster and more accurate in our runs.
+
 ### Why the F1 mode loses with Qwen labels
 
 At query time every label comes from the LLM; the gold-label runs simulate a perfect LLM. BERT is
@@ -108,11 +156,11 @@ worth using only when the LLM is accurate, and the F1 mode leaves that decision 
 | Qwen labels, mean of 90 runs | F1 | Change |
 | --- | --- | --- |
 | F1 mode: 15% random rows, BERT or LR by the rule | 0.374 | |
-| Same labelled rows, always LR | 0.396 | +0.022: choosing BERT hurt |
+| Same sampler and seeds, always LR | 0.396 | +0.022: choosing BERT hurt |
 | 5% random rows, LR (the kinds mode) | 0.409 | +0.013: fewer random rows helped |
 
 - **BERT copied Qwen's false alarms (most of the gap).** BERT was chosen in 51 of 90 runs; there
-  F1 was 0.407 against 0.445 for LR on the same rows. It helped only where Qwen is accurate (Shark,
+  F1 was 0.407 against 0.445 for LR with the same sampler and seeds. It helped only where Qwen is accurate (Shark,
   precision 0.93: 0.753 against 0.734) and hurt where Qwen over-calls (Jigsaw severe: 0.210 against
   0.294; Qwen's precision on the toxicity tasks is 0.16–0.25). Both parts of the rule were fooled.
   The labeler check measured Qwen on a set with about 20% positives, where it looks precise (0.94 on
