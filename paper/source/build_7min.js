@@ -165,14 +165,14 @@ txt(s, [
   { text: "What F1 needs. ", options: { bold: true, color: HEX.teal } },
   { text: "Both enough positives and a sample that looks like the whole table. Random sampling has the second, SEALS the first; the best F1 sits in between." },
 ], { x: 0.85, y: 2.2, w: 6.1, h: 4.4, fontSize: 16 });
-txt(s, "One knob, three optima: the share of random rows", { x: 7.5, y: 1.55, w: 5.2, h: 0.4, fontSize: 16, bold: true, color: HEX.teal });
+txt(s, [{ text: "We changed only how many rows in each batch are picked at random. ", options: { bold: true, color: HEX.teal } }, { text: "Each value is best at a different share:" }], { x: 7.5, y: 1.5, w: 5.2, h: 0.8, fontSize: 15 });
 [["ppc_true", "Positives per call peak at", 0, f3], ["kinds_coverage", "Kinds peak at", 0.05, f2], ["proxy_f1", "F1 peaks at", 0.3, f3]].forEach(([k, lab, v, fm], i) => {
-  const y = 2.1 + i * 1.5;
-  card(s, 7.5, y, 5.2, 1.3, i === 2 ? HEX.sand : HEX.mist);
+  const y = 2.45 + i * 1.42;
+  card(s, 7.5, y, 5.2, 1.25, i === 2 ? HEX.sand : HEX.mist);
   txt(s, `${Math.round(v * 100)}%`, { x: 7.7, y: y + 0.15, w: 1.6, h: 1.0, fontSize: 40, bold: true, color: HEX.teal, fontFace: THEME.headFontFace, valign: "middle" });
   txt(s, [{ text: `${lab} ${Math.round(v * 100)}% random`, options: { bold: true, breakLine: true } }, { text: `${fm(pt("random", "gold", v)[k])} (default 15%: ${fm(pt("random", "gold", 0.15)[k])})` }], { x: 9.4, y: y + 0.2, w: 3.2, h: 0.95, fontSize: 14, valign: "middle" });
 });
-s.addNotes("[1:00] This is not an accident of our methods. First, you find the most positives by staying where they are easiest to find, so every rare kind you cover costs some positives per call. Second, chasing positives packs the sample into a small corner of the table, and a model trained there has not seen the rest: SEALS leaves almost a quarter of the test data unlike anything it labelled. F1 needs both enough positives and a representative sample. Inside one method, changing only the share of random rows, positives per call peak at zero percent, kinds at five, and F1 at thirty. The paper gives formal bounds.");
+s.addNotes("[1:00] This is not an accident of our methods. First, you find the most positives by staying where they are easiest to find, so every rare kind you cover costs some positives per call. Second, chasing positives packs the sample into a small corner of the table, and a model trained there has not seen the rest: SEALS leaves almost a quarter of the test data unlike anything it labelled. F1 needs both enough positives and a representative sample. Inside one method, changing only the share of random rows, positives per call peak at zero percent, kinds at five, and F1 at thirty percent random rows. The paper gives formal bounds.");
 
 // ============================================================ 7 QSB-Switch (1:00)
 s = content("Talk", "QSB-Switch: the requirement picks the mode; F1 comes first");
