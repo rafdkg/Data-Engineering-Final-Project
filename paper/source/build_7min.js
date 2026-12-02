@@ -127,27 +127,29 @@ txt(s, [
 s.addNotes("[0:55] Our method, QSB, keeps LTS's cluster bandit and changes the parts that break on needles. One: it spends the first ten percent of labels on rows nearest the query, so it has positives from the first batch. Two: fifty k-means clusters, with priors from the query. Three: the reward is simply 'this label was positive', which never stalls. Four: a logistic regression inside the loop, retrained in milliseconds, instead of BERT. Five: fifteen percent random rows keep the sample representative. A variant, QSB-Synth, seeds from twenty example positives the LLM writes; that is the engine of our final method.");
 
 // ============================================================ 5 results (1:00)
-s = content("Talk", "QSB beats both papers; each QSB-Switch mode wins its own value");
+s = content("Talk", "QSB-Switch tops each value with the mode built for it");
 {
-  // Baselines, QSB, then QSB-Switch's three modes (the positives mode runs SEALS; the kinds mode's values come from the sweep).
-  const V = { ...G, f1mode: G.qsb_switch, posmode: G.seals, kindsmode: KM.gold };
-  const MM5 = ["chung", "lts_bert", "anchoral_lr_oracle", "qsb", "f1mode", "posmode", "kindsmode"];
-  const L5 = { chung: "Chung", lts_bert: "LTS", anchoral_lr_oracle: "AnchorAL*", qsb: "QSB", f1mode: "F1 mode", posmode: "Positives mode", kindsmode: "Kinds mode" };
-  const C5 = { chung: HEX.grey, lts_bert: HEX.dgrey, anchoral_lr_oracle: "5C93A1", qsb: HEX.amber, f1mode: HEX.teal, posmode: HEX.rust, kindsmode: HEX.green };
-  [["ppc_true", "True positives per LLM call", "0.000"], ["kinds_coverage", "Kinds covered", "0.00"], ["proxy_f1", "Gold F1 of the proxy", "0.000"]].forEach(([k, t, fmt], i) => {
-    const x = 0.5 + i * 4.15;
-    s.addChart(pres.charts.BAR, [{ name: t, labels: MM5.map(m => L5[m]), values: MM5.map(m => +V[m][k].toFixed(3)) }], {
-      ...chartBase(), x, y: 1.4, w: 4.0, h: 4.1, barDir: "col", title: t, chartColors: MM5.map(m => C5[m]), barGapWidthPct: 60,
-      dataLabelPosition: "outEnd", dataLabelFormatCode: fmt, dataLabelFontSize: 9, catAxisLabelFontSize: 10, catAxisLabelRotate: -45,
-      valAxisMaxVal: Math.max(...MM5.map(m => V[m][k])) * 1.2, valAxisMinVal: 0,
+  // Each chart: the baselines, QSB, and the one QSB-Switch mode chosen for that value
+  // (positives mode = SEALS unchanged; kinds mode = QSB-Synth with 5% random rows, from the sweep; F1 mode = default).
+  const BASE = ["chung", "lts_bert", "anchoral_lr_oracle", "qsb"];
+  const LB = { chung: "Chung", lts_bert: "LTS", anchoral_lr_oracle: "AnchorAL*", qsb: "QSB" };
+  const CB = { chung: HEX.grey, lts_bert: HEX.dgrey, anchoral_lr_oracle: "5C93A1", qsb: HEX.amber };
+  [["ppc_true", "True positives per LLM call", "0.000", "QSB-Switch \npositives mode", G.seals],
+   ["kinds_coverage", "Kinds covered", "0.00", "QSB-Switch \nkinds mode", KM.gold],
+   ["proxy_f1", "Gold F1 of the proxy", "0.000", "QSB-Switch \nF1 mode", G.qsb_switch]].forEach(([k, t, fmt, ml, mv], i) => {
+    const vals = [...BASE.map(m => G[m][k]), mv[k]];
+    s.addChart(pres.charts.BAR, [{ name: t, labels: [...BASE.map(m => LB[m]), ml], values: vals.map(v => +v.toFixed(3)) }], {
+      ...chartBase(), x: 0.5 + i * 4.15, y: 1.4, w: 4.0, h: 4.1, barDir: "col", title: t, chartColors: [...BASE.map(m => CB[m]), HEX.teal], barGapWidthPct: 55,
+      dataLabelPosition: "outEnd", dataLabelFormatCode: fmt, dataLabelFontSize: 11, catAxisLabelFontSize: 10,
+      valAxisMaxVal: Math.max(...vals) * 1.18, valAxisMinVal: 0,
     });
   });
 }
 txt(s, [
-  { text: `Each value's best comes from a different QSB-Switch mode: positives mode ${f3(G.seals.ppc_true)}, kinds mode ${f2(KM.gold.kinds_coverage)}, F1 mode ${f3(G.qsb_switch.proxy_f1)}. `, options: { bold: true } },
+  { text: `Each mode is best on its own value: positives mode ${f3(G.seals.ppc_true)} positives per call, kinds mode ${f2(KM.gold.kinds_coverage)} kinds, F1 mode ${f3(G.qsb_switch.proxy_f1)} F1. `, options: { bold: true } },
   { text: `QSB alone: ${ppcX.toFixed(1)}× more true positives per call than Chung and ${ppcL.toFixed(1)}× more than LTS, ${spd.toFixed(1)}× faster than LTS, above both papers on all three values in ${WG.qsb.all3} of ${WG.qsb.n} settings (${WQ.qsb.all3} of ${WQ.qsb.n} with Qwen labels). Gold labels, 90 runs each. The positives mode runs SEALS unchanged. *AnchorAL is handed 5 known positives.` },
 ], { x: 0.6, y: 5.65, w: 12.1, h: 1.1, fontSize: 13 });
-s.addNotes(`[1:00] Here are the three values with gold labels, ninety paired runs each. First, against the papers: our base sampler QSB, in amber, finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds and trains a better proxy, and runs three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings, and twelve with Qwen labels. On the right of each chart are QSB-Switch's three modes. Each one wins its own value: the positives mode, which runs SEALS, finds the most positives per call; the kinds mode covers the most kinds; and the F1 mode has the best F1. But no single mode wins all three, and the next slide shows why.`);
+s.addNotes(`[1:00] Here are the three values with gold labels, ninety paired runs each. First, against the papers: our base sampler QSB, in amber, finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds and trains a better proxy, and runs three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings, and twelve with Qwen labels. The last bar in each chart is QSB-Switch in the mode built for that value: the positives mode, which runs SEALS, finds the most positives per call; the kinds mode covers the most kinds; and the F1 mode has the best F1. But these are three different modes. No single setting wins all three, and the next slide shows why.`);
 
 // ============================================================ 6 trade-off (1:00)
 s = content("Talk", "No method tops all three values: the trade-off is built in");
