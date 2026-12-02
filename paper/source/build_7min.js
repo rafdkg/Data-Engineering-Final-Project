@@ -192,32 +192,23 @@ txt(s, [
 ], { x: 0.6, y: 5.3, w: 12.1, h: 1.3, fontSize: 14 });
 s.addNotes("[1:00] So our final method, QSB-Switch, has three modes, and the user's requirement picks one. The default is F1: QSB seeded by the LLM's example positives, and one BERT fine-tune at the end, but only if the LLM passes a check and the data have enough positives or a large budget. It has the best gold F1 of all thirteen methods at every budget, and the rule was chosen on one seed and tested on the other four. If speed matters most, the same mode with LR only takes about thirteen seconds per query. The positives mode is SEALS, unchanged, because nothing we built beat it on that value. The kinds mode uses five percent random rows, which the sweep found.");
 
-// ============================================================ 8 real LLM + limits (0:50)
-s = content("Talk", "With a real LLM: QSB still wins, but our F1 check was fooled");
-{
-  // A three-step story, left to right, with one big number per step.
-  const steps = [
-    ["1", "LLM makes mistakes", "1 in 6", "of Qwen's \"threat\" answers are right on Jigsaw. On shark ads it is almost always right.", HEX.mist],
-    ["2", "QSB still wins", "0.3–1.9%", "At these rare positive rates QSB still beats both papers (two exceptions at 2,000 labels).", HEX.mist],
-    ["3", "Our F1 check was fooled", `F1 ${f3(Q.qsb_switch.proxy_f1)}`, `We tested the LLM on rows with many positives, where it looks good, so BERT learned its mistakes. LR alone gets ${f3(LATE.lr_only_f1_qwen)}.`, HEX.sand],
-  ];
-  steps.forEach(([n, h, big, body, fill], i) => {
-    const x = 0.6 + i * 4.1;
-    card(s, x, 1.5, 3.8, 3.2, fill);
-    s.addShape(pres.shapes.OVAL, { x: x + 0.25, y: 1.7, w: 0.5, h: 0.5, fill: { color: HEX.amber }, line: { color: HEX.amber } });
-    txt(s, n, { x: x + 0.25, y: 1.7, w: 0.5, h: 0.5, fontSize: 16, bold: true, align: "center", valign: "middle" });
-    txt(s, h, { x: x + 0.9, y: 1.7, w: 2.8, h: 0.5, fontSize: 18, bold: true, color: HEX.teal, fontFace: THEME.headFontFace, valign: "middle" });
-    txt(s, big, { x: x + 0.25, y: 2.35, w: 3.3, h: 0.8, fontSize: 36, bold: true, color: i === 2 ? HEX.rust : HEX.teal, fontFace: THEME.headFontFace });
-    txt(s, body, { x: x + 0.25, y: 3.2, w: 3.3, h: 1.4, fontSize: 15 });
-  });
-}
-txt(s, [{ text: "Next step: ", options: { bold: true, color: HEX.teal } }, { text: "test the LLM at the table's real positive rate before trusting it. Done offline, this lifts F1 to 0.402; it still needs a real run." }],
-  { x: 0.6, y: 4.95, w: 12.1, h: 0.6, fontSize: 16, valign: "middle" });
+// ============================================================ 8 real LLM (0:40)
+s = content("Talk", "With a real LLM labeler (Qwen2.5-14B)");
+card(s, 0.6, 1.55, 12.1, 3.9);
 txt(s, [
-  { text: "Not shown yet: ", options: { bold: true, color: HEX.rust } },
-  { text: "positive rates below 0.3%  ·  human labels for Shark's pool (only its test ads have them)  ·  the papers' larger models, so every score is lower than published" },
-], { x: 0.6, y: 5.85, w: 12.1, h: 0.8, fontSize: 15 });
-s.addNotes("[0:50] With a real LLM, two things happen. First, the LLM makes mistakes: on Jigsaw only about one in six of Qwen's threat answers is right, while on shark ads it is almost always right. Second, QSB still beats both papers when positives are rare. But our F1 mode was fooled: we checked the LLM on rows with many positives, where it looks good, so we trusted it, and BERT learned its mistakes. The fix is to check the LLM at the table's real positive rate; offline that works, but it needs a real run. We have not yet tested rates below 0.3 percent.");
+  { text: "Qwen is not always right. ", options: { bold: true, color: HEX.teal } },
+  { text: "On shark ads it is almost always right, but on toxic comments most of its \"yes\" answers are wrong.", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 10 } },
+  { text: "QSB still wins. ", options: { bold: true, color: HEX.teal } },
+  { text: "When positives are rare, QSB still beats both papers on all three values, except two cases at 2,000 labels.", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 10 } },
+  { text: "Our F1 mode trusted Qwen too much. ", options: { bold: true, color: HEX.rust } },
+  { text: `Its BERT model learned Qwen's mistakes, so its F1 (${f3(Q.qsb_switch.proxy_f1)}) fell below the same mode using LR alone (${f3(LATE.lr_only_f1_qwen)}).`, options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 10 } },
+  { text: "With an accurate labeler, ", options: { bold: true, color: HEX.teal } },
+  { text: `the F1 mode is the best of all methods (F1 ${f3(G.qsb_switch.proxy_f1)}).` },
+], { x: 1.0, y: 1.9, w: 11.3, h: 3.4, fontSize: 21 });
+s.addNotes("[0:40] Now with a real LLM as the labeler. Qwen is not always right: on shark ads it is almost always right, but on toxic comments most of its yes answers are wrong. Even so, when positives are rare, QSB still beats both papers, except two cases at two thousand labels. Our F1 mode trusted Qwen too much, so its BERT model learned Qwen's mistakes, and its F1 fell below the same mode with LR alone. With an accurate labeler, the F1 mode is the best of all methods.");
 
 // ============================================================ 9 conclusion (0:20)
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Talk" });
