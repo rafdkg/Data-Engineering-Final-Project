@@ -109,7 +109,7 @@ s.addNotes("[0:40] We used four datasets with human labels: Toxic Conversations 
 s = content("Talk", "QSB: an LTS-style bandit that finds needles in milliseconds");
 [["Seed from the query", "The first 10% of labels (50 of 500) go to the rows most similar to the query, at most 3 per cluster."],
  ["50 k-means clusters", "Rows are grouped into 50 clusters. Clusters more similar to the query start with a higher chance of being picked."],
- ["Reward = positive", "Each positive found in a cluster raises its score, so the bandit returns to clusters that give positives. LTS rewards only an F1 gain, which rarely happens early."],
+ ["Reward = positive", "Each positive found in a cluster raises its score, so the bandit returns to clusters that give positives."],
  ["LR in the loop", "After every 25 labels a logistic regression is retrained in milliseconds. In the chosen cluster it labels the rows most likely to be positive."],
  ["15% random rows", "4 of every 25 rows are picked at random from the whole table. They show the model ordinary rows and estimate how common positives are."]].forEach(([h, d], i) => {
   const x = 0.6 + i * 2.48;
