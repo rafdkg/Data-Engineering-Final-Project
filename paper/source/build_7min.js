@@ -103,7 +103,7 @@ txt(s, [
   { text: "Kinds", options: { bold: true } }, { text: " = share of 20 clusters of the positives that the sample hits.   " },
   { text: "F1", options: { bold: true } }, { text: " = the final proxy's F1 on a held-out test set." },
 ], { x: 0.85, y: 5.12, w: 11.6, h: 1.1, fontSize: 16 });
-s.addNotes("[0:40] We used four datasets with human labels: Toxic Conversations to reproduce Chung, two naturally rare Jigsaw labels, and LTS's shark ads as the nuanced predicate, at nine positive rates. Every method gets the same budget and the same labels. We ran everything twice: with gold labels, and with Qwen 2.5 14B labelling every row on NYU's A100s. We measure the handout's three values: true positives per LLM call, how many kinds of positives the sample covers, and the proxy's F1 on human labels.");
+s.addNotes("[0:40] We used four datasets with human labels: Toxic Conversations to reproduce Chung, two naturally rare Jigsaw labels, and LTS's shark ads, at nine positive rates. Every method gets the same budget and labels. We ran everything twice: with gold labels, and with Qwen 2.5 14B labelling every row on NYU's A100s. We measure true positives per LLM call, kinds of positives covered, and the proxy's F1 on human labels.");
 
 // ============================================================ 4 QSB (0:55)
 s = content("Talk", "QSB: an LTS-style bandit that finds needles in milliseconds");
@@ -113,18 +113,28 @@ s = content("Talk", "QSB: an LTS-style bandit that finds needles in milliseconds
  ["LR in the loop", "retrained every 25 labels in milliseconds; picks likely positives"],
  ["15% random rows", "keep the sample representative; estimate the positive rate"]].forEach(([h, d], i) => {
   const x = 0.6 + i * 2.48;
-  card(s, x, 1.6, 2.28, 2.75);
-  s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: 1.8, w: 0.55, h: 0.55, fill: { color: HEX.amber }, line: { color: HEX.amber } });
-  txt(s, String(i + 1), { x: x + 0.2, y: 1.8, w: 0.55, h: 0.55, fontSize: 18, bold: true, align: "center", valign: "middle" });
-  txt(s, h, { x: x + 0.2, y: 2.5, w: 1.95, h: 0.75, fontSize: 16, bold: true, color: HEX.teal });
-  txt(s, d, { x: x + 0.2, y: 3.2, w: 1.95, h: 1.1, fontSize: 15 });
+  card(s, x, 1.5, 2.28, 2.35);
+  s.addShape(pres.shapes.OVAL, { x: x + 0.2, y: 1.65, w: 0.5, h: 0.5, fill: { color: HEX.amber }, line: { color: HEX.amber } });
+  txt(s, String(i + 1), { x: x + 0.2, y: 1.65, w: 0.5, h: 0.5, fontSize: 17, bold: true, align: "center", valign: "middle" });
+  txt(s, h, { x: x + 0.2, y: 2.25, w: 1.95, h: 0.4, fontSize: 16, bold: true, color: HEX.teal });
+  txt(s, d, { x: x + 0.2, y: 2.7, w: 1.95, h: 1.1, fontSize: 14 });
 });
-card(s, 0.6, 4.75, 12.1, 1.05, HEX.sand);
+card(s, 0.6, 4.05, 12.1, 2.7, HEX.sand);
+txt(s, "Where do the first labels go? Example: the shark task", { x: 0.85, y: 4.15, w: 11.6, h: 0.4, fontSize: 16, bold: true, color: HEX.teal });
+card(s, 0.85, 4.6, 5.75, 1.45, HEX.white);
 txt(s, [
-  { text: "QSB-Synth: ", options: { bold: true } },
-  { text: "the same sampler, but its first labels go to rows closest to 20 example positives written by the LLM. Our final method is built on it." },
-], { x: 0.85, y: 4.82, w: 11.6, h: 0.9, fontSize: 16, valign: "middle" });
-s.addNotes("[0:55] Our method, QSB, keeps LTS's cluster bandit and changes the parts that break on needles. One: it spends the first ten percent of labels on rows nearest the query, so it has positives from the first batch. Two: fifty k-means clusters, with priors from the query. Three: the reward is simply 'this label was positive', which never stalls. Four: a logistic regression inside the loop, retrained in milliseconds, instead of BERT. Five: fifteen percent random rows keep the sample representative. A variant, QSB-Synth, starts from twenty example positives written by the LLM; our final method is built on it.");
+  { text: "QSB: the query (the filter's condition)", options: { bold: true, breakLine: true } },
+    { text: "\"The ad sells a product made from a real shark, ray or chimaera … Exclude fossils, single teeth, replicas.\"", options: { italic: true } },
+], { x: 1.0, y: 4.68, w: 5.5, h: 1.3, fontSize: 15 });
+card(s, 6.75, 4.6, 5.7, 1.45, HEX.white);
+txt(s, [
+  { text: "QSB-Synth: 20 examples written by the LLM", options: { bold: true, breakLine: true } },
+  { text: "\"Ray Skin Wallets - Durable and Stylish\"", options: { italic: true, breakLine: true } },
+  { text: "\"Shark Jaw Decor for Your Living Room\"", options: { italic: true, breakLine: true } },
+  { text: "\"Genuine Shark Teeth Set, Perfect for Collectors\" …", options: { italic: true } },
+], { x: 6.9, y: 4.68, w: 5.45, h: 1.3, fontSize: 15 });
+txt(s, "The first labels go to the rows closest to the query (QSB) or to the examples (QSB-Synth, used by our final method). The examples look like real ads, so they find positives sooner.", { x: 0.85, y: 6.12, w: 11.6, h: 0.55, fontSize: 14 });
+s.addNotes("[0:55] Our method, QSB, keeps LTS's cluster bandit and fixes what breaks on needles. One: the first ten percent of labels go to rows closest to the query, the filter's condition. Two: fifty clusters, ranked by similarity to the query. Three: the reward is simply a positive. Four: a logistic regression in the loop, retrained in milliseconds. Five: fifteen percent random rows. For the shark task, the query is one sentence. QSB-Synth instead asks the LLM to write twenty example ads, like ray skin wallets, and starts from rows closest to those. They look like real ads, so it finds positives sooner; our final method uses it.");
 
 // ============================================================ 5 results (1:00)
 s = content("Talk", "QSB-Switch tops each value with the mode built for it");
