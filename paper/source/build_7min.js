@@ -16,7 +16,7 @@ const THEME = {
 };
 const HEX = { ink: "1B2430", teal: "0F4C5C", amber: "E09F3E", grey: "9AA5AE", dgrey: "5F6B76", rust: "C8553D", mist: "EEF3F4", green: "5B8E7D", white: "FFFFFF", line: "D5DCDF", sand: "FBE7C6" };
 const MCOL = { chung: HEX.grey, lts_bert: HEX.dgrey, anchoral_lr_oracle: "5C93A1", seals: HEX.rust, qsb: HEX.amber, qsb_switch: HEX.teal };
-const SHORT = { chung: "Chung", lts_bert: "LTS", anchoral_lr_oracle: "AnchorAL*", seals: "SEALS", qsb: "QSB", qsb_switch: "QSB-Switch" };
+const SHORT = { chung: "Chung", lts_bert: "LTS", anchoral_lr_oracle: "AnchorAL*", seals: "SEALS", qsb: "QSB", qsb_switch: "Switch (F1 mode)" };
 
 // Computed from results/all_hpc.csv after data_hpc.json was written (see README "F1 mode: with BERT or with LR only").
 const LATE = { lr_only_f1_gold: 0.417, lr_only_f1_qwen: 0.396, lr_only_reuse_s: 13.3, bert_wl: "39–16", qwen_bert_wl: "15–38", kinds_reuse_s: 3.4 };
@@ -137,9 +137,9 @@ const MM = ["chung", "lts_bert", "anchoral_lr_oracle", "seals", "qsb", "qsb_swit
 });
 txt(s, [
   { text: `${ppcX.toFixed(1)}× more true positives per call than Chung, ${ppcL.toFixed(1)}× more than LTS; ${spd.toFixed(1)}× faster than LTS. `, options: { bold: true } },
-  { text: `Losses only where positives are common (Toxic 7.9%, Shark 5.5%). With Qwen labels: ${WQ.qsb.all3} of ${WQ.qsb.n}. Gold labels, 90 runs each; *AnchorAL is handed 5 known positives.` },
+  { text: `Losses only where positives are common (Toxic 7.9%, Shark 5.5%). With Qwen labels: ${WQ.qsb.all3} of ${WQ.qsb.n}. Gold labels, 90 runs each. QSB-Switch is shown in its default F1 mode; its positives mode is SEALS (0.237). *AnchorAL is handed 5 known positives.` },
 ], { x: 0.6, y: 5.8, w: 12.1, h: 0.9, fontSize: 14 });
-s.addNotes(`[1:00] Here are the three values with gold labels, averaged over ninety paired runs each. QSB finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds, and trains a better proxy, while running three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings, and the only losses are where positives are common, at five to eight percent. With real Qwen labels it still wins in twelve of eighteen. But notice two things: SEALS, in red, finds the most positives per call, and QSB-Switch, in dark teal, has the best F1. No single method wins all three.`);
+s.addNotes(`[1:00] Here are the three values with gold labels, averaged over ninety paired runs each. QSB finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds, and trains a better proxy, while running three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings, and the only losses are where positives are common, at five to eight percent. With real Qwen labels it still wins in twelve of eighteen. But notice two things: SEALS, in red, finds the most positives per call, and QSB-Switch in its default F1 mode, in dark teal, has the best F1. QSB-Switch's positives mode simply runs SEALS, so that bar is its positives mode. No single method wins all three.`);
 
 // ============================================================ 6 trade-off (1:00)
 s = content("Talk", "No method tops all three values: the trade-off is built in");
