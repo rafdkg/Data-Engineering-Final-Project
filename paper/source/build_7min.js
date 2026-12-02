@@ -147,9 +147,9 @@ s = content("Talk", "QSB-Switch tops each value with the mode built for it");
 }
 txt(s, [
   { text: `Each mode is best on its own value: positives mode ${f3(G.seals.ppc_true)} positives per call, kinds mode ${f2(KM.gold.kinds_coverage)} kinds, F1 mode ${f3(G.qsb_switch.proxy_f1)} F1. `, options: { bold: true } },
-  { text: `QSB alone: ${ppcX.toFixed(1)}× more true positives per call than Chung and ${ppcL.toFixed(1)}× more than LTS, ${spd.toFixed(1)}× faster than LTS, above both papers on all three values in ${WG.qsb.all3} of ${WG.qsb.n} settings (${WQ.qsb.all3} of ${WQ.qsb.n} with Qwen labels). Gold labels, 90 runs each. The positives mode runs SEALS unchanged. *AnchorAL is handed 5 known positives.` },
+  { text: `QSB alone: ${ppcX.toFixed(1)}× more true positives per call than Chung and ${ppcL.toFixed(1)}× more than LTS, ${spd.toFixed(1)}× faster than LTS, above both papers on all three values whenever positives are rare (1.9% or less); it loses only where positives are common (Shark 5.5%, Toxic 7.9%). Gold labels, 90 runs each. The positives mode runs SEALS unchanged. *AnchorAL is handed 5 known positives.` },
 ], { x: 0.6, y: 5.65, w: 12.1, h: 1.1, fontSize: 13 });
-s.addNotes(`[1:00] Here are the three values with gold labels, ninety paired runs each. Our base sampler QSB, in amber, finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds, trains a better proxy, and runs three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings. The last bar in each chart is QSB-Switch in the mode built for that value: the positives mode, which runs SEALS, finds the most positives; the kinds mode covers the most kinds; the F1 mode has the best F1. These are three different modes, and the next slide shows why one setting cannot win all three.`);
+s.addNotes(`[1:00] Here are the three values with gold labels, ninety paired runs each. Our base sampler QSB, in amber, finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds, trains a better proxy, and runs three times faster than LTS. With gold labels it beats both papers on all three values whenever positives are rare, and loses only where they are common. The last bar in each chart is QSB-Switch in the mode built for that value: the positives mode, which runs SEALS, finds the most positives; the kinds mode covers the most kinds; the F1 mode has the best F1. These are three different modes, and the next slide shows why one mode cannot win all three.`);
 
 // ============================================================ 6 trade-off (1:00)
 s = content("Talk", "No method tops all three values: the trade-off is built in");
@@ -194,7 +194,7 @@ s.addNotes("[1:00] So our final method, QSB-Switch, has three modes, and the use
 
 // ============================================================ 8 real LLM + limits (0:50)
 s = content("Talk", "With a real LLM labeler, and what we have not shown");
-[["QSB holds up", `Qwen is accurate on Shark (precision 0.93) but over-calls toxicity (0.16–0.25). QSB still beats both papers in ${WQ.qsb.all3} of ${WQ.qsb.n} settings.`, HEX.mist],
+[["QSB holds up", `Qwen is accurate on Shark (precision 0.93) but over-calls toxicity (0.16–0.25). QSB still beats both papers when positives are rare, except two cases at 2,000 labels.`, HEX.mist],
  ["The F1 mode's check failed", `It judged Qwen on rows with ~20% positives, where Qwen looks precise, so BERT learned its false alarms: F1 ${f3(Q.qsb_switch.proxy_f1)} vs ${f3(LATE.lr_only_f1_qwen)} with LR only.`, HEX.sand],
  ["Proposed fix", "Judge precision at the table's own rate π: precision(π) = rπ / (rπ + f(1−π)). Offline it gives 0.402; it still needs a real run.", HEX.mist]].forEach(([h, b, fill], i) => {
   const x = 0.6 + i * 4.1;
@@ -204,17 +204,17 @@ s = content("Talk", "With a real LLM labeler, and what we have not shown");
 });
 txt(s, "Limitations", { x: 0.6, y: 4.3, w: 12.1, h: 0.4, fontSize: 17, bold: true, color: HEX.rust });
 txt(s, [
-  { text: "Rarest setting is 0.3%; the handout's range goes down to 0.1%", options: { bullet: true, breakLine: true } },
+  { text: "Rarest positive rate tested is 0.3%; the handout's range goes down to 0.1%", options: { bullet: true, breakLine: true } },
   { text: "Shark: only the 499 test ads are expert-labelled (about 20% positive); its pool uses LTS's shipped labels", options: { bullet: true, breakLine: true } },
   { text: "Smaller embedding model and a different LLM than the papers: both reproductions land below their published F1", options: { bullet: true } },
 ], { x: 0.6, y: 4.75, w: 12.1, h: 1.9, fontSize: 16, paraSpaceAfter: 6 });
-s.addNotes("[0:50] With Qwen as the labeler, QSB still beats both papers in twelve of eighteen settings. But our F1 mode's check failed: it tested Qwen on rows that are about twenty percent positive, where Qwen looks precise, while in the real tables most of its yes answers are false alarms, and BERT learned them. The fix is to judge the labeler's precision at the table's own positive rate. Offline it works, but it still needs a real run. Limitations: our rarest setting is 0.3 percent, Shark's pool labels are not human labels, and we use a smaller embedding model and a different LLM than the papers.");
+s.addNotes("[0:50] With Qwen as the labeler, QSB still beats both papers when positives are rare, with two exceptions. But our F1 mode's check failed: it tested Qwen on rows that are about twenty percent positive, where Qwen looks precise, while in the real tables most of its yes answers are false alarms, and BERT learned them. The fix is to judge the labeler's precision at the table's own positive rate. Offline it works, but it still needs a real run. Limitations: our rarest positive rate is 0.3 percent, Shark's pool labels are not human labels, and we use a smaller embedding model and a different LLM than the papers.");
 
 // ============================================================ 9 conclusion (0:20)
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Talk" });
 s.addText("Yes, for needles, at query speed", { placeholder: "title" });
 s.addText([
-  { text: `QSB beats Chung and LTS on all three values in ${WG.qsb.all3} of ${WG.qsb.n} settings, ${spd.toFixed(1)}× faster than LTS`, options: { bullet: true, breakLine: true } },
+  { text: `QSB beats Chung and LTS on all three values whenever positives are rare, ${spd.toFixed(1)}× faster than LTS`, options: { bullet: true, breakLine: true } },
   { text: "No method tops all three: we bound the trade-off and measure it", options: { bullet: true, breakLine: true } },
   { text: `QSB-Switch: best gold F1 of 13 methods (${f3(G.qsb_switch.proxy_f1)}); next, a prevalence-corrected labeler check`, options: { bullet: true, breakLine: true } },
   { text: "Code, results and paper: github.com/shuhancai183/Data-Engineering-Final-Project", options: { bullet: true } },
@@ -225,7 +225,7 @@ s.addNotes("[0:20] To conclude: for needle queries, QSB beats both papers on all
 pres.addSection({ title: "Backup" });
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Backup" });
 s.addText("Backup slides", { placeholder: "title" });
-s.addText("For questions: trade-off formulas · speed and tokens · BERT vs LR · why the F1 mode loses with Qwen · design-value sweep · positive rates vs the handout", { placeholder: "body" });
+s.addText("For questions: trade-off formulas · speed and tokens · BERT vs LR · why the F1 mode loses with Qwen · design-value sweep · where QSB wins · positive rates vs the handout", { placeholder: "body" });
 
 // B0 trade-off formulas
 s = content("Backup", "The trade-off in formulas (proof sketches in the paper)");
@@ -301,6 +301,23 @@ s = content("Backup", "QSB's design values: the defaults hold; random share trad
   txt(s, [{ text: "■ Gold labels   ", options: { color: HEX.teal, bold: true } }, { text: "■ Qwen labels", options: { color: HEX.rust, bold: true } }], { x: 0.6, y: 5.05, w: 12.1, h: 0.3, fontSize: 12, align: "center" });
   txt(s, "47 values, 8,460 runs, 4.6 CPU-hours; one value changed at a time (clusters 5–300, seed share 0–50%, random share 0–100%, seed cap). Held out (pick on seed 0, test seeds 1–4): no value beats the defaults on F1; 5% random adds 0.034 kinds (57–22, p = 1e-4), now the kinds mode. 5 clusters lose kinds; 300 lose positives per call.", { x: 0.6, y: 5.45, w: 12.1, h: 1.2, fontSize: 14, color: HEX.dgrey });
 }
+
+// B4b where QSB wins and loses
+s = content("Backup", "Where QSB beats both papers on all three values");
+{
+  const ord = [["jigsaw_threat|natural", "Jigsaw threat", "0.30%"], ["toxic_conv|0.005", "Toxic Conversations", "0.5%"], ["jigsaw_severe|0.005", "Jigsaw severe", "0.5%"],
+    ["lts_shark|0.005", "Shark", "0.5%"], ["toxic_conv|0.01", "Toxic Conversations", "1%"], ["lts_shark|0.01", "Shark", "1%"],
+    ["jigsaw_severe|natural", "Jigsaw severe", "1.9%"], ["lts_shark|natural", "Shark", "5.5%"], ["toxic_conv|natural", "Toxic Conversations", "7.9%"]];
+  const res = (W, key) => [500, 2000].map(b => W.qsb.lost.includes(`${key}|${b}`) ? `loses at ${b.toLocaleString("en-US")}` : null).filter(Boolean);
+  const cell = (W, key) => { const l = res(W, key); return l.length === 0 ? "wins at 500 and 2,000" : l.length === 2 ? "loses at both" : `wins at ${l[0].includes("2,000") ? "500" : "2,000"}, ${l[0]}`; };
+  const rows = ord.map(([key, n, r]) => [n, r, cell(WG, key), cell(WQ, key)]);
+  const body = zebra(rows).map(r => r.map((c, ci) => ({ ...c, options: { ...c.options, color: ci >= 2 && c.text.includes("lose") ? HEX.rust : HEX.ink, bold: ci >= 2 && c.text.includes("lose") } })));
+  s.addTable([hrow(["Dataset", "Positive rate", "Gold labels", "Qwen labels"]), ...body], { ...tbl, x: 0.6, y: 1.45, w: 12.1, colW: [3.4, 1.8, 3.45, 3.45], fontSize: 14, rowH: 0.44 });
+}
+txt(s, [
+  { text: "A setting = one dataset at one positive rate and one label budget, averaged over 5 seeds: 9 × 2 = 18. ", options: { bold: true } },
+  { text: `Gold labels: QSB wins ${WG.qsb.all3} of ${WG.qsb.n}, every one at 1.9% or below. Qwen labels: ${WQ.qsb.all3} of ${WQ.qsb.n}; Qwen's false alarms cost two more at 2,000 labels.` },
+], { x: 0.6, y: 6.0, w: 12.1, h: 0.8, fontSize: 14 });
 
 // B5 positive rates vs handout
 s = content("Backup", "Datasets and positive rates against the handout");
