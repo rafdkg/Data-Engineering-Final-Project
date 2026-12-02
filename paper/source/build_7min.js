@@ -200,7 +200,7 @@ txt(s, [
   { text: "On shark ads it is almost always right, but on toxic comments most of its \"yes\" answers are wrong.", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 10 } },
   { text: "QSB still wins. ", options: { bold: true, color: HEX.teal } },
-  { text: "When positives are rare, QSB still beats both papers on all three values, except two cases at 2,000 labels.", options: { breakLine: true } },
+  { text: "When positives are rare, QSB still beats both papers on all three values in almost every case.", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 10 } },
   { text: "Our F1 mode trusted Qwen too much. ", options: { bold: true, color: HEX.rust } },
   { text: `Its BERT model learned Qwen's mistakes, so its F1 (${f3(Q.qsb_switch.proxy_f1)}) fell below the same mode using LR alone (${f3(LATE.lr_only_f1_qwen)}).`, options: { breakLine: true } },
@@ -208,7 +208,7 @@ txt(s, [
   { text: "With an accurate labeler, ", options: { bold: true, color: HEX.teal } },
   { text: `the F1 mode is the best of all methods (F1 ${f3(G.qsb_switch.proxy_f1)}).` },
 ], { x: 1.0, y: 1.9, w: 11.3, h: 3.4, fontSize: 21 });
-s.addNotes("[0:40] Now with a real LLM as the labeler. Qwen is not always right: on shark ads it is almost always right, but on toxic comments most of its yes answers are wrong. Even so, when positives are rare, QSB still beats both papers, except two cases at two thousand labels. Our F1 mode trusted Qwen too much, so its BERT model learned Qwen's mistakes, and its F1 fell below the same mode with LR alone. With an accurate labeler, the F1 mode is the best of all methods.");
+s.addNotes("[0:40] Now with a real LLM as the labeler. Qwen is not always right: on shark ads it is almost always right, but on toxic comments most of its yes answers are wrong. Even so, when positives are rare, QSB still beats both papers in almost every case. Our F1 mode trusted Qwen too much, so its BERT model learned Qwen's mistakes, and its F1 fell below the same mode with LR alone. With an accurate labeler, the F1 mode is the best of all methods.");
 
 // ============================================================ 9 conclusion (0:20)
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Talk" });
