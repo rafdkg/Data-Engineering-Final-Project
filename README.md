@@ -8,7 +8,7 @@
 | --- | --- |
 | **Short paper (8 pages)** | [paper/Project6_short_paper.pdf](paper/Project6_short_paper.pdf) |
 | Full report (26 pages, all experiments and proofs) | [paper/Project6_report_A100.pdf](paper/Project6_report_A100.pdf) |
-| **Talk slides (7 minutes, 9 slides + backup)** | [PDF](paper/Project6_slides_7min.pdf) · [PowerPoint](paper/Project6_slides_7min.pptx) |
+| **Talk slides (7 minutes, 9 slides + 7 backup)** | [PDF](paper/Project6_slides_7min.pdf) · [PowerPoint](paper/Project6_slides_7min.pptx) |
 | Extended slides (21) | [PDF](paper/Project6_slides_A100.pdf) · [PowerPoint](paper/Project6_slides_A100.pptx) |
 | Code | [code/](code/) (how to run: [code/README.md](code/README.md)) |
 | Raw results | [results/](results/) (one CSV row per run) |

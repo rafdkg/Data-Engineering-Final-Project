@@ -79,7 +79,7 @@ txt(s, [{ text: "WHERE AI.IF('the ad sells a real shark product', title)", optio
   txt(s, b, { x: x + 0.3, y: 4.25, w: 5.3, h: 1.2, fontSize: 15, color: HEX.rust });
 });
 txt(s, [{ text: "Our question: ", options: { bold: true, color: HEX.teal } }, { text: "with a fixed budget of LLM labels, can a sampler find more, and more varied, positives per call than both papers, train a better proxy, and still run at query speed?" }], { x: 0.6, y: 5.8, w: 12.1, h: 0.9, fontSize: 17 });
-s.addNotes("[0:50] A semantic filter calls an LLM on every row, which is too expensive at scale. Chung et al. label a random sample and train a small proxy. That works when positives are common, but at half a percent, five hundred random labels contain one to five positives, and their safety check still keeps the bad proxy in most runs. LTS goes looking for rare positives with a cluster bandit, but it retrains BERT every round and runs for hours, and its F1 reward almost never fires when it has no positives yet. So our question: with a fixed label budget, can we find more and more varied positives than both papers, train a better proxy, and still be fast?");
+s.addNotes("[0:50] A semantic filter calls an LLM on every row, which is too expensive at scale. Chung et al. label a random sample and train a small proxy. That works when positives are common, but at half a percent, five hundred random labels hold one to five positives, and their safety check still keeps the bad proxy. LTS goes looking for rare positives, but it retrains BERT every round, runs for hours, and its reward rarely fires without positives. Our question: with a fixed label budget, can we find more and more varied positives than both papers, train a better proxy, and still be fast?");
 
 // ============================================================ 3 setup (0:40)
 s = content("Talk", "Same data, labels, budget and hardware for every method");
@@ -149,21 +149,22 @@ txt(s, [
   { text: `Each mode is best on its own value: positives mode ${f3(G.seals.ppc_true)} positives per call, kinds mode ${f2(KM.gold.kinds_coverage)} kinds, F1 mode ${f3(G.qsb_switch.proxy_f1)} F1. `, options: { bold: true } },
   { text: `QSB alone: ${ppcX.toFixed(1)}× more true positives per call than Chung and ${ppcL.toFixed(1)}× more than LTS, ${spd.toFixed(1)}× faster than LTS, above both papers on all three values in ${WG.qsb.all3} of ${WG.qsb.n} settings (${WQ.qsb.all3} of ${WQ.qsb.n} with Qwen labels). Gold labels, 90 runs each. The positives mode runs SEALS unchanged. *AnchorAL is handed 5 known positives.` },
 ], { x: 0.6, y: 5.65, w: 12.1, h: 1.1, fontSize: 13 });
-s.addNotes(`[1:00] Here are the three values with gold labels, ninety paired runs each. First, against the papers: our base sampler QSB, in amber, finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds and trains a better proxy, and runs three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings, and twelve with Qwen labels. The last bar in each chart is QSB-Switch in the mode built for that value: the positives mode, which runs SEALS, finds the most positives per call; the kinds mode covers the most kinds; and the F1 mode has the best F1. But these are three different modes. No single setting wins all three, and the next slide shows why.`);
+s.addNotes(`[1:00] Here are the three values with gold labels, ninety paired runs each. Our base sampler QSB, in amber, finds about nine times more true positives per call than Chung and almost four times more than LTS, covers more kinds, trains a better proxy, and runs three times faster than LTS. It beats both papers on all three values in fourteen of eighteen settings. The last bar in each chart is QSB-Switch in the mode built for that value: the positives mode, which runs SEALS, finds the most positives; the kinds mode covers the most kinds; the F1 mode has the best F1. These are three different modes, and the next slide shows why one setting cannot win all three.`);
 
 // ============================================================ 6 trade-off (1:00)
 s = content("Talk", "No method tops all three values: the trade-off is built in");
 card(s, 0.6, 1.5, 6.6, 5.2);
-txt(s, "Two bounds (proof sketches in the paper)", { x: 0.85, y: 1.65, w: 6.1, h: 0.4, fontSize: 17, bold: true, color: HEX.teal });
+txt(s, "Why the three values pull apart", { x: 0.85, y: 1.65, w: 6.1, h: 0.4, fontSize: 18, bold: true, color: HEX.teal });
 txt(s, [
-  { text: "Positives per call vs kinds: ", options: { bold: true } }, { text: "covering a rarer kind spends labels that yield fewer positives.", options: { breakLine: true } },
-  ...sub("ppc ≤ q", "1"), { text: " − ln(1/δ)/B · Σ (q" }, ...sub("", "1"), { text: "/q" }, ...sub("", "j"), { text: " − 1)", options: { breakLine: true } },
+  { text: "More positives vs more kinds. ", options: { bold: true, color: HEX.teal } },
+  { text: "The most positives per call come from staying where positives are easiest to find. Every rare kind you cover costs labels spent where positives are scarce. Larger budgets make this cost smaller.", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
-  { text: "Positives per call vs F1: ", options: { bold: true } }, { text: "putting a share a of labels where positives cluster (a share ρ of the table) makes the sample unlike the table.", options: { breakLine: true } },
-  ...sub("d", "2"), { text: "(table ‖ sample) ≥ (1−ρ)²/(1−a) + ρ²/a,   error ∝ √(d" }, ...sub("", "2"), { text: "/B)", options: { breakLine: true } },
+  { text: "More positives vs better F1. ", options: { bold: true, color: HEX.teal } },
+  { text: "Chasing positives packs the sample into a small corner of the table. A model trained on that corner has not seen the rest: SEALS finds the most positives, but 23% of the test data looks like nothing it labelled.", options: { breakLine: true } },
   { text: " ", options: { breakLine: true, fontSize: 8 } },
-  { text: "Measured on 885 runs: ", options: { bold: true } }, { text: "F1 ≈ 0.081·ln(positives) + 0.111·n" }, ...sub("", "eff"), { text: "/B  (R² = 0.45). F1 needs positives and a representative sample." },
-], { x: 0.85, y: 2.2, w: 6.1, h: 4.4, fontSize: 17 });
+  { text: "What F1 needs. ", options: { bold: true, color: HEX.teal } },
+  { text: "Both enough positives and a sample that looks like the whole table. Random sampling has the second, SEALS the first; the best F1 sits in between." },
+], { x: 0.85, y: 2.2, w: 6.1, h: 4.4, fontSize: 16 });
 txt(s, "One knob, three optima: the share of random rows", { x: 7.5, y: 1.55, w: 5.2, h: 0.4, fontSize: 16, bold: true, color: HEX.teal });
 [["ppc_true", "Positives per call peak at", 0, f3], ["kinds_coverage", "Kinds peak at", 0.05, f2], ["proxy_f1", "F1 peaks at", 0.3, f3]].forEach(([k, lab, v, fm], i) => {
   const y = 2.1 + i * 1.5;
@@ -171,7 +172,7 @@ txt(s, "One knob, three optima: the share of random rows", { x: 7.5, y: 1.55, w:
   txt(s, `${Math.round(v * 100)}%`, { x: 7.7, y: y + 0.15, w: 1.6, h: 1.0, fontSize: 40, bold: true, color: HEX.teal, fontFace: THEME.headFontFace, valign: "middle" });
   txt(s, [{ text: `${lab} ${Math.round(v * 100)}% random`, options: { bold: true, breakLine: true } }, { text: `${fm(pt("random", "gold", v)[k])} (default 15%: ${fm(pt("random", "gold", 0.15)[k])})` }], { x: 9.4, y: y + 0.2, w: 3.2, h: 0.95, fontSize: 14, valign: "middle" });
 });
-s.addNotes("[1:00] This is not an accident of our methods. Two simple bounds show it. First, covering a rare kind costs labels that each find fewer positives, so more kinds caps positives per call. Second, chasing positives concentrates the sample where positives cluster, so it stops looking like the table, and the proxy's error guarantee grows. On our runs, F1 depends on both the number of positives found and how representative the sample is. You can see the trade-off inside one method: changing only the share of random rows, positives per call peak at zero percent, kinds at five, and F1 at thirty. These are bounds plus evidence, not a theorem for every possible algorithm.");
+s.addNotes("[1:00] This is not an accident of our methods. First, you find the most positives by staying where they are easiest to find, so every rare kind you cover costs some positives per call. Second, chasing positives packs the sample into a small corner of the table, and a model trained there has not seen the rest: SEALS leaves almost a quarter of the test data unlike anything it labelled. F1 needs both enough positives and a representative sample. Inside one method, changing only the share of random rows, positives per call peak at zero percent, kinds at five, and F1 at thirty. The paper gives formal bounds.");
 
 // ============================================================ 7 QSB-Switch (1:00)
 s = content("Talk", "QSB-Switch: the requirement picks the mode; F1 comes first");
@@ -224,7 +225,29 @@ s.addNotes("[0:20] To conclude: for needle queries, QSB beats both papers on all
 pres.addSection({ title: "Backup" });
 s = pres.addSlide({ masterName: "TITLE_DARK", sectionTitle: "Backup" });
 s.addText("Backup slides", { placeholder: "title" });
-s.addText("For questions: speed and tokens · BERT vs LR · why the F1 mode loses with Qwen · design-value sweep · positive rates vs the handout", { placeholder: "body" });
+s.addText("For questions: trade-off formulas · speed and tokens · BERT vs LR · why the F1 mode loses with Qwen · design-value sweep · positive rates vs the handout", { placeholder: "body" });
+
+// B0 trade-off formulas
+s = content("Backup", "The trade-off in formulas (proof sketches in the paper)");
+card(s, 0.6, 1.5, 12.1, 5.2);
+txt(s, [
+  { text: "Positives per call vs kinds. ", options: { bold: true, color: HEX.teal } },
+  { text: "Kind j yields a positive with probability q", options: {} }, ...sub("", "j"), { text: " per label spent where it lives (q" }, ...sub("", "1"),
+  { text: " the easiest). Finding it with probability 1 − δ costs about ln(1/δ)/q" }, ...sub("", "j"), { text: " labels, each yielding q" }, ...sub("", "j"), { text: " instead of q" }, ...sub("", "1"), { text: ":", options: { breakLine: true } },
+  ...sub("        ppc ≤ q", "1"), { text: " − ln(1/δ)/B · Σ" }, ...sub("", "covered j ≠ 1"), { text: " (q" }, ...sub("", "1"), { text: "/q" }, ...sub("", "j"), { text: " − 1)", options: { breakLine: true } },
+  { text: "Example: q", options: {} }, ...sub("", "1"), { text: " = 0.5, q" }, ...sub("", "j"), { text: " = 0.05, δ = 0.1: covering that kind costs up to 0.041 positives per call at B = 500, and 0.004 at B = 5,000.", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 8 } },
+  { text: "Positives per call vs F1. ", options: { bold: true, color: HEX.teal } },
+  { text: "Positives sit in a region holding a share ρ of the table; reaching ppc puts a share a of the labels there. The divergence that governs learning under distribution shift (Cortes, Mansour and Mohri, 2010):", options: { breakLine: true } },
+  ...sub("        d", "2"), { text: "(table ‖ sample) ≥ (1 − ρ)²/(1 − a) + ρ²/a,     error bound ∝ √(d" }, ...sub("", "2"), { text: "/B)", options: { breakLine: true } },
+  { text: "Random sampling (a = ρ) gives 1. With ρ = 0.05: a = 0.9 gives d" }, ...sub("", "2"), { text: " ≥ 9 (bound about 3× random's); a = 0.99 gives about 90 (about 9.5×).", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 8 } },
+  { text: "Measured on 885 gold-label runs. ", options: { bold: true, color: HEX.teal } },
+  { text: "F1 ≈ 0.081 · ln(positives found) + 0.111 · n" }, ...sub("", "eff"), { text: "/B   (R² = 0.45), where n" }, ...sub("", "eff"),
+  { text: "/B is how representative the sample is (1 = like a random sample). The fit predicts QSB's F1 lead over SEALS at +0.030; observed +0.036.", options: { breakLine: true } },
+  { text: " ", options: { breakLine: true, fontSize: 8 } },
+  { text: "These bound what can be guaranteed; they do not prove that every algorithm must lose F1.", options: { italic: true, color: HEX.dgrey } },
+], { x: 0.9, y: 1.7, w: 11.5, h: 4.9, fontSize: 15 });
 
 // B1 speed and tokens
 s = content("Backup", "Speed and LLM tokens (gold labels, 90 runs each)");
