@@ -119,12 +119,12 @@ s = content("Talk", "QSB: an LTS-style bandit that finds needles in milliseconds
   txt(s, h, { x: x + 0.2, y: 2.5, w: 1.95, h: 0.75, fontSize: 16, bold: true, color: HEX.teal });
   txt(s, d, { x: x + 0.2, y: 3.2, w: 1.95, h: 1.1, fontSize: 15 });
 });
-card(s, 0.6, 4.65, 12.1, 1.55, HEX.sand);
+card(s, 0.6, 4.75, 12.1, 1.05, HEX.sand);
 txt(s, [
-  { text: "Versus LTS: ", options: { bold: true } }, { text: "seeds instead of a blind start, a reward that fires on every positive, and LR instead of BERT inside the loop.", options: { breakLine: true } },
-  { text: "QSB-Synth: ", options: { bold: true } }, { text: "same sampler, but seeded from 20 example positives the LLM writes from the task description. It finds positives sooner and is the engine of our final method." },
-], { x: 0.85, y: 4.8, w: 11.6, h: 1.3, fontSize: 16 });
-s.addNotes("[0:55] Our method, QSB, keeps LTS's cluster bandit and changes the parts that break on needles. One: it spends the first ten percent of labels on rows nearest the query, so it has positives from the first batch. Two: fifty k-means clusters, with priors from the query. Three: the reward is simply 'this label was positive', which never stalls. Four: a logistic regression inside the loop, retrained in milliseconds, instead of BERT. Five: fifteen percent random rows keep the sample representative. A variant, QSB-Synth, seeds from twenty example positives the LLM writes; that is the engine of our final method.");
+  { text: "QSB-Synth: ", options: { bold: true } },
+  { text: "the same sampler, but its first labels go to rows closest to 20 example positives written by the LLM. Our final method is built on it." },
+], { x: 0.85, y: 4.82, w: 11.6, h: 0.9, fontSize: 16, valign: "middle" });
+s.addNotes("[0:55] Our method, QSB, keeps LTS's cluster bandit and changes the parts that break on needles. One: it spends the first ten percent of labels on rows nearest the query, so it has positives from the first batch. Two: fifty k-means clusters, with priors from the query. Three: the reward is simply 'this label was positive', which never stalls. Four: a logistic regression inside the loop, retrained in milliseconds, instead of BERT. Five: fifteen percent random rows keep the sample representative. A variant, QSB-Synth, starts from twenty example positives written by the LLM; our final method is built on it.");
 
 // ============================================================ 5 results (1:00)
 s = content("Talk", "QSB-Switch tops each value with the mode built for it");
