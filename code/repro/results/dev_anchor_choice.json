@@ -1,0 +1,26 @@
+{
+ "rule": "max mean F1 s.t. ppc >= 0.9*QSB and kinds >= QSB-0.01 (20NG dev, seeds 100-102)",
+ "chosen_params": {
+  "anc_classes": "pos",
+  "anc_frac": 0.3
+ },
+ "best_f1_params": {
+  "anc_classes": "pos",
+  "anc_frac": 0.3
+ },
+ "qsb": {
+  "ppc": 0.33764583333333337,
+  "kinds": 0.9134746588693957,
+  "f1": 0.5096162645896143
+ },
+ "chosen_stats": {
+  "ppc": 0.334875,
+  "kinds": 0.9312865497076023,
+  "f1": 0.5391096126192604
+ },
+ "best_f1_stats": {
+  "ppc": 0.334875,
+  "kinds": 0.9312865497076023,
+  "f1": 0.5391096126192604
+ }
+}
